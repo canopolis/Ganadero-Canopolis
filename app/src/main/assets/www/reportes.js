@@ -91,8 +91,8 @@ async function fotoB64(n) { const r = await fetch(urlFoto(n)); const b = await r
 async function hacerPDF(r) {
   const [n, b] = await cargarFuentes(), d = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'letter', compress: true });
   d.addFileToVFS('R.ttf', n); d.addFont('R.ttf', 'R', 'normal'); d.addFileToVFS('B.ttf', b); d.addFont('B.ttf', 'R', 'bold');
-  d.setFont('R', 'normal'); d.setFontSize(10); d.setTextColor(91, 102, 96); d.text(C.finca + (r.titulo.startsWith('FICHA') || r.com ? '' : ' · ' + ESPECIES[r.esp || E].nombre), 14, 13);
-  d.setFont('R', 'bold'); d.setFontSize(15); d.setTextColor(31, 75, 63); d.text(r.titulo, 14, 20);
+  d.setFont('R', 'normal'); d.setFontSize(10); d.setTextColor(107, 90, 84); d.text(C.finca + (r.titulo.startsWith('FICHA') || r.com ? '' : ' · ' + ESPECIES[r.esp || E].nombre), 14, 13);
+  d.setFont('R', 'bold'); d.setFontSize(15); d.setTextColor(201, 58, 11); d.text(r.titulo, 14, 20);
   d.setFont('R', 'normal'); d.setFontSize(10); d.setTextColor(30); let y = 27;
   r.lineas.filter(Boolean).forEach(l => { d.splitTextToSize(l, 250).forEach(x => { d.text(x, 14, y); y += 5.5; }); });
   let ancho = 14;
@@ -101,10 +101,10 @@ async function hacerPDF(r) {
     if (y > 185) { d.addPage(); y = 16; }
     if (t.t) { d.setFont('R', 'bold'); d.setFontSize(11); d.text(t.t, 14, y + 3); y += 6; d.setFont('R', 'normal'); }
     const cs = {}; (t.n || []).forEach(c => cs[c] = { halign: 'right' });
-    d.autoTable({ startY: y, head: [t.cab], body: t.filas.length ? t.filas.map(f => f.map(c => c == null ? '' : String(c))) : [[{ content: 'Sin datos', colSpan: t.cab.length }]], foot: t.pie && t.filas.length ? [t.pie] : undefined, showFoot: 'lastPage', styles: { font: 'R', fontSize: 9, cellPadding: 1.6 }, columnStyles: cs, headStyles: { fillColor: [31, 75, 63], fontStyle: 'bold' }, alternateRowStyles: { fillColor: [246, 248, 246] }, footStyles: { fillColor: [233, 240, 236], textColor: 30, fontStyle: 'bold' }, margin: { left: 14, right: i === 0 ? ancho : 14 }, didParseCell: h => { if (h.section !== 'body' && (t.n || []).includes(h.column.index)) h.cell.styles.halign = 'right'; } });
+    d.autoTable({ startY: y, head: [t.cab], body: t.filas.length ? t.filas.map(f => f.map(c => c == null ? '' : String(c))) : [[{ content: 'Sin datos', colSpan: t.cab.length }]], foot: t.pie && t.filas.length ? [t.pie] : undefined, showFoot: 'lastPage', styles: { font: 'R', fontSize: 9, cellPadding: 1.6 }, columnStyles: cs, headStyles: { fillColor: [255, 87, 34], fontStyle: 'bold' }, alternateRowStyles: { fillColor: [255, 249, 246] }, footStyles: { fillColor: [255, 235, 226], textColor: 30, fontStyle: 'bold' }, margin: { left: 14, right: i === 0 ? ancho : 14 }, didParseCell: h => { if (h.section !== 'body' && (t.n || []).includes(h.column.index)) h.cell.styles.halign = 'right'; } });
     y = d.lastAutoTable.finalY + 8;
   });
-  const N = d.getNumberOfPages(); for (let i = 1; i <= N; i++) { d.setPage(i); d.setFontSize(8); d.setTextColor(91, 102, 96); d.text('Ganadero Canópolis · Generado el ' + fmt(hoy()) + ' a las ' + hora(), 14, 210); d.text('Página ' + i + ' de ' + N, 265, 210, { align: 'right' }); }
+  const N = d.getNumberOfPages(); for (let i = 1; i <= N; i++) { d.setPage(i); d.setFontSize(8); d.setTextColor(107, 90, 84); d.text('Ganadero Canópolis · Generado el ' + fmt(hoy()) + ' a las ' + hora(), 14, 210); d.text('Página ' + i + ' de ' + N, 265, 210, { align: 'right' }); }
   return archivo('Reportes', arcNombre(r.titulo) + '.pdf', d.output('datauristring').split(',')[1], 'application/pdf');
 }
 function hacerExcel(r) {

@@ -167,10 +167,10 @@ function linea(pts, unidad) {        // pts: [[fecha, valor]]
   let mn = Math.min(...v), mx = Math.max(...v); if (mn === mx) { mn -= 1; mx += 1; }
   const a = Math.min(...t), b = Math.max(...t), X = d => x0 + 10 + (b === a ? 0 : (d - a) / (b - a)) * (W - x0 - 30), Y = y => 20 + (mx - y) / (mx - mn) * (H - 55);
   return '<div class="tabla"><svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;min-width:420px;max-width:820px;display:block" role="img" aria-label="Gráfica de ' + f1(v[0]) + ' a ' + f1(v[v.length - 1]) + ' ' + unidad + '">' +
-    [mn, (mn + mx) / 2, mx].map(y => '<line x1="' + x0 + '" x2="' + (W - 10) + '" y1="' + Y(y) + '" y2="' + Y(y) + '" stroke="#d5dcd7"/><text x="' + (x0 - 6) + '" y="' + (Y(y) + 4) + '" text-anchor="end" font-size="12" fill="#5b6660">' + f1(y) + '</text>').join('') +
-    '<polyline fill="none" stroke="#2f6b5a" stroke-width="2.5" points="' + pts.map((p, i) => X(t[i]) + ',' + Y(p[1])).join(' ') + '"/>' +
-    pts.map((p, i) => '<circle cx="' + X(t[i]) + '" cy="' + Y(p[1]) + '" r="4" fill="#2f6b5a"><title>' + fmt(p[0]) + ': ' + f1(p[1]) + ' ' + unidad + '</title></circle>').join('') +
-    '<text x="' + x0 + '" y="' + (H - 8) + '" font-size="12" fill="#5b6660">' + fmt(pts[0][0]) + '</text><text x="' + (W - 10) + '" y="' + (H - 8) + '" text-anchor="end" font-size="12" fill="#5b6660">' + fmt(pts[pts.length - 1][0]) + '</text></svg></div>';
+    [mn, (mn + mx) / 2, mx].map(y => '<line x1="' + x0 + '" x2="' + (W - 10) + '" y1="' + Y(y) + '" y2="' + Y(y) + '" stroke="#ead9d2"/><text x="' + (x0 - 6) + '" y="' + (Y(y) + 4) + '" text-anchor="end" font-size="12" fill="#6b5a54">' + f1(y) + '</text>').join('') +
+    '<polyline fill="none" stroke="#ff5722" stroke-width="2.5" points="' + pts.map((p, i) => X(t[i]) + ',' + Y(p[1])).join(' ') + '"/>' +
+    pts.map((p, i) => '<circle cx="' + X(t[i]) + '" cy="' + Y(p[1]) + '" r="4" fill="#ff5722"><title>' + fmt(p[0]) + ': ' + f1(p[1]) + ' ' + unidad + '</title></circle>').join('') +
+    '<text x="' + x0 + '" y="' + (H - 8) + '" font-size="12" fill="#6b5a54">' + fmt(pts[0][0]) + '</text><text x="' + (W - 10) + '" y="' + (H - 8) + '" text-anchor="end" font-size="12" fill="#6b5a54">' + fmt(pts[pts.length - 1][0]) + '</text></svg></div>';
 }
 function tabla(cab, filas, pie, nums = []) {
   const cl = i => nums.includes(i) ? ' class="n"' : '';

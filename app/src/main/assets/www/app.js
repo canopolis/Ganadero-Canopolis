@@ -1,7 +1,7 @@
 'use strict';
 let V = 'inicio', X = '', pila = [], st = {};
 const $ = s => document.querySelector(s);
-const btn = (t, a, v = '', c = '', i = '') => '<button class="btn ' + c + '" data-a="' + a + '" data-v="' + esc(v) + '">' + (i ? ico(i) : '') + esc(t) + '</button>';
+const btn = (t, a, v = '', c = '', i = '') => '<button class="btn ' + c + '" data-a="' + a + '" data-v="' + esc(v) + '">' + (i ? (i === 'especie' ? dib(E) : ico(i)) : '') + esc(t) + '</button>';
 const vacio = t => '<div class="vacio">' + esc(t) + '</div>';
 const eti = (t, c = '') => t ? ' <span class="eti ' + c + '">' + esc(t) + '</span>' : '';
 const NOMV = () => ({ inicio: 'Inicio', animales: ESPECIES[E].nombre, lotes: 'Lotes de aves', peso: 'Pesaje', leche: 'Leche', repro: ESPECIES[E].huevo ? 'Cría e incubación' : 'Reproducción', salud: 'Salud', grupos: ESPECIES[E].huevo ? 'Grupos y espacios' : 'Grupos y potreros', inventario: 'Alimento e inventario', dinero: 'Ingresos y gastos', salida: 'Salidas', reportes: 'Reportes', tareas: 'Tareas', config: 'Configuración' });
@@ -22,19 +22,18 @@ function pintar() {
   if (V === 'leche' && !ESPECIES[E].leche) V = 'inicio';
   const N = NOMV(), y = $('main') ? $('main').scrollTop : 0;
   const tit = V === 'ficha' ? rotulo(ver('animal', X) || {}) : V === 'lote' ? (ver('lote', X) || {}).nombre : V === 'reporte' ? 'Reporte' : N[V];
-  app.innerHTML = '<nav><div class="marca">Ganadero Canópolis<small>' + esc(C.finca) + '</small></div>' + MENU().map(k => '<button data-a="ir" data-v="' + k + '" class="' + (k === V ? 'act' : '') + '">' + ico(k === 'animales' && ESPECIES[E].huevo ? 'lotes' : k) + esc(N[k]) + '</button>').join('') + '</nav><div class="cuerpo"><header>' +
+  app.innerHTML = '<nav><div class="marca">Ganadero Canópolis<small>' + esc(C.finca) + '</small></div>' + MENU().map(k => '<button data-a="ir" data-v="' + k + '" class="' + (k === V ? 'act' : '') + '">' + (k === 'animales' || k === 'lotes' ? dib(E) : ico(k)) + esc(N[k]) + '</button>').join('') + '</nav><div class="cuerpo"><header>' +
     (pila.length ? '<button class="btn" data-a="atras" aria-label="Volver">' + ico('atras') + '</button>' : '') + '<button class="btn" id="menu" data-a="menu" aria-label="Menú">' + ico('menu') + '</button><h1>' + esc(tit) + '</h1>' +
-    (C.especies.length > 1 ? '<select id="esp" aria-label="Especie">' + C.especies.map(k => '<option value="' + k + '"' + (k === E ? ' selected' : '') + '>' + esc(ESPECIES[k].nombre) + '</option>').join('') + '</select>' : '') +
+    (C.especies.length > 1 ? '<button class="btn esp" data-a="especie" aria-label="Cambiar de especie">' + dib(E) + '<span>' + esc(ESPECIES[E].nombre) + '</span></button>' : '') +
     (ESPECIES[E].lotes ? '' : btn('Escanear', 'escanear', '', 'pri', 'chip')) + '</header><main>' + VISTA[V]() + '</main></div>';
   $('main').scrollTop = y;
-  const s = $('#esp'); if (s) s.onchange = () => { E = s.value; st = {}; try { localStorage.setItem('especie', E); } catch (e) { } ir(V === 'config' || V === 'dinero' || V === 'inventario' || V === 'tareas' || V === 'reportes' ? V : 'inicio', '', 1); };
   const c = $('#cap'); if (c) { c.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); hacer('cap', c.value); } }; c.focus({ preventScroll: true }); }
   const b = $('#busca'); if (b) b.oninput = () => { st.q = b.value; $('#res').innerHTML = listaAnimales(); };
   document.querySelectorAll('[data-f]').forEach(f => f.onchange = () => { st[f.dataset.f] = f.value; pintar(); });
 }
 
 /* ================= pantallas ================= */
-const mini = a => a.foto ? '<img class="mini" loading="lazy" alt="" src="' + urlFoto(a.foto.m) + '">' : '<span class="mini">' + ico(esp(a).huevo ? 'lotes' : 'animales') + '</span>';
+const mini = a => a.foto ? '<img class="mini" loading="lazy" alt="" src="' + urlFoto(a.foto.m) + '">' : '<span class="mini">' + dib(a.esp === 'gallos' && a.sexo === 'Hembra' ? 'aves' : a.esp || E) + '</span>';
 function etiquetas(a) {
   if (a.estado !== 'Activo') return eti(a.estado, 'r');
   let r = ''; if (a.sexo === 'Hembra' && !esp(a).huevo) { const s = repro(a); if (s.est !== 'Abierta') r += eti(s.est); }
@@ -59,9 +58,10 @@ function movs(l, f, tipo) { return l.length ? '<div class="lista">' + l.map(x =>
 const VISTA = {
   inicio() {
     const t = tareas().filter(x => dias(hoy(), x.f) <= 30), bajos = itemsBajos(), e = ESPECIES[E]; let h = '';
+    const pie = '<div class="portada">' + dib(E) + '<div><b>' + esc(e.nombre) + '</b><span>' + esc(C.finca) + '</span></div></div>';
     if (e.lotes) {
       const l = todos('lote').filter(x => !x.cerrado);
-      h = '<div class="cifras">' + cifra(suma(l, avesVivas), 'aves vivas', 'lotes') + cifra(l.length, l.length === 1 ? 'lote activo' : 'lotes activos', 'lotes') + cifra(suma(todos('lotemov').filter(m => m.tipo === 'Huevos' && m.fecha === hoy()), m => m.cant), 'huevos hoy', 'lotes') + '</div><h2>Anotar</h2><div class="accesos">' + btn('Agregar lote', 'nuevoLote', '', '', 'mas') + btn('Huevos, muertes o peso', 'ir', 'lotes', '', 'lotes') + btn('Gastos e ingresos', 'ir', 'dinero', '', 'dinero') + '</div>';
+      h = '<div class="cifras">' + cifra(suma(l, avesVivas), 'aves vivas', 'lotes') + cifra(l.length, l.length === 1 ? 'lote activo' : 'lotes activos', 'lotes') + cifra(suma(todos('lotemov').filter(m => m.tipo === 'Huevos' && m.fecha === hoy()), m => m.cant), 'huevos hoy', 'lotes') + '</div><h2>Anotar</h2><div class="accesos">' + btn('Agregar lote', 'nuevoLote', '', '', 'mas') + btn('Huevos, muertes o peso', 'ir', 'lotes', '', 'especie') + btn('Gastos e ingresos', 'ir', 'dinero', '', 'dinero') + '</div>';
     } else {
       const l = activos(), hem = l.filter(a => a.sexo === 'Hembra');
       h = '<div class="cifras">' + cifra(l.length, l.length === 1 ? 'animal' : 'animales', 'animales') + (e.huevo ? cifra(suma(hem, a => nidAbiertas(a).length), 'nidadas incubando', 'repro') : cifra(hem.filter(a => repro(a).est === 'Preñada').length, 'preñadas', 'repro')) +
@@ -69,7 +69,7 @@ const VISTA = {
         '<h2>Anotar</h2><div class="accesos">' + btn('Pesar animales', 'ir', 'peso', '', 'peso') + (e.leche ? btn('Anotar leche', 'ir', 'leche', '', 'leche') : '') + btn('Vacuna o tratamiento', 'nuevaSalud', '', '', 'salud') + btn(e.huevo ? 'Huevos a incubar' : 'Servicio o parto', 'nuevoRepro', '', '', 'repro') + btn('Agregar animal', 'nuevoAnimal', '', '', 'mas') + btn('Venta o matadero', 'ir', 'salida', '', 'salida') + '</div>';
     }
     if (bajos.length) h += '<div class="aviso">Queda poco: ' + bajos.map(i => esc(i.nombre) + ' (' + f1(existencia(i)) + ' ' + esc(i.unidad) + ')').join(', ') + '</div>';
-    return h + '<h2>Próximos 30 días</h2>' + (t.length ? '<div class="lista">' + t.slice(0, 12).map(htmlTarea).join('') + '</div>' + (t.length > 12 ? '<div class="fila">' + btn('Ver las ' + t.length, 'ir', 'tareas') + '</div>' : '') : vacio('No hay nada pendiente.'));
+    return pie + h + '<h2>Próximos 30 días</h2>' + (t.length ? '<div class="lista">' + t.slice(0, 12).map(htmlTarea).join('') + '</div>' + (t.length > 12 ? '<div class="fila">' + btn('Ver las ' + t.length, 'ir', 'tareas') + '</div>' : '') : vacio('No hay nada pendiente.'));
   },
   animales() {
     return '<div class="fila"><input id="busca" class="crece" placeholder="Buscar por chip, ' + (esp().arete || 'arete').toLowerCase() + ', nombre, ' + (esp().raza || 'raza').toLowerCase() + '…" value="' + esc(st.q || '') + '">' + btn('Agregar animal', 'nuevoAnimal', '', 'pri', 'mas') + '</div><div class="fila">' + filtro('sexo', [['Macho', 'Machos'], ['Hembra', 'Hembras']], 'Machos y hembras') + filtro('grupo', opGrupos().concat([['-', 'Sin grupo']]), 'Todos los grupos') + filtro('est', [['Salidos', 'Vendidos y bajas']], 'En la finca') + '</div><div id="res">' + listaAnimales() + '</div>';
@@ -141,7 +141,7 @@ const VISTA = {
   },
   config() {
     const nr = todos('norec').sort((a, b) => b.mod - a.mod);
-    return '<div class="lista"><div><span class="t">Finca, operador y especies<small>' + esc(C.finca + ' · Operador: ' + (C.operador || 'sin nombre') + ' · ' + C.especies.map(k => ESPECIES[k].nombre).join(', ')) + '</small></span>' + btn('Cambiar', 'confFinca') + '</div><div><span class="t">Respaldo completo<small>' + (C.ultResp ? 'Último: ' + fmt(C.ultResp) : 'Todavía no has hecho ninguno') + '. Además, cada día se guarda una copia automática de los datos, sin fotos.</small></span>' + btn('Guardar ahora', 'respaldar', '', 'pri') + '</div><div><span class="t">Restaurar un respaldo<small>Pide la clave del dueño</small></span>' + btn('Restaurar', 'restaurar') + '</div><div><span class="t">Verificar fotos<small>Revisa que ninguna foto se haya cambiado por fuera. Pide la clave del dueño</small></span>' + btn('Verificar', 'verFotos') + '</div><div><span class="t">Clave del dueño</span>' + btn('Cambiar', 'cambiarClave') + '</div><div><span class="t">Registro de movimientos<small>Pide la clave del dueño</small></span>' + btn('Ver', 'bitacora') + '</div><div><span class="t">Borrar todo y empezar de nuevo<small>Pide la clave del dueño y guarda un respaldo antes</small></span>' + btn('Borrar todo', 'reiniciar', '', 'peligro') + '</div></div>' + (nr.length ? '<h2>Microchips leídos que no entraron</h2>' + tabla(['Fecha', 'Hora', 'Lectura', 'Motivo'], nr.slice(0, 50).map(x => [fmt(x.fecha), x.hora, x.chip, x.motivo])) : '') + '<p class="ayuda">Los reportes y respaldos quedan en Descargas/GanaderoCanopolis. Versión ' + esc(A ? A.version() : 'de prueba') + '</p>';
+    return '<div class="lista"><div><span class="t">Finca, operador y especies<small>' + esc(C.finca + ' · Operador: ' + (C.operador || 'sin nombre') + ' · ' + C.especies.map(k => ESPECIES[k].nombre).join(', ')) + '</small></span>' + btn('Cambiar', 'confFinca') + '</div><div><span class="t">Respaldo completo<small>' + (C.ultResp ? 'Último: ' + fmt(C.ultResp) : 'Todavía no has hecho ninguno') + '. Además, cada día se guarda una copia automática de los datos, sin fotos.</small></span>' + btn('Guardar ahora', 'respaldar', '', 'pri') + '</div><div><span class="t">Restaurar un respaldo<small>Pide la clave del dueño</small></span>' + btn('Restaurar', 'restaurar') + '</div><div><span class="t">Verificar fotos<small>Revisa que ninguna foto se haya cambiado por fuera. Pide la clave del dueño</small></span>' + btn('Verificar', 'verFotos') + '</div><div><span class="t">Clave del dueño</span>' + btn('Cambiar', 'cambiarClave') + '</div><div><span class="t">Registro de movimientos<small>Pide la clave del dueño</small></span>' + btn('Ver', 'bitacora') + '</div><div><span class="t">Borrar todo y empezar de nuevo<small>Pide la clave del dueño y guarda un respaldo antes</small></span>' + btn('Borrar todo', 'reiniciar', '', 'peligro') + '</div></div>' + (nr.length ? '<h2>Microchips leídos que no entraron</h2>' + tabla(['Fecha', 'Hora', 'Lectura', 'Motivo'], nr.slice(0, 50).map(x => [fmt(x.fecha), x.hora, x.chip, x.motivo])) : '') + '<p class="ayuda">Los reportes y respaldos quedan en Descargas/GanaderoCanopolis. Versión ' + esc(A ? A.version() : 'de prueba') + '. Dibujos de animales: game-icons.net (CC BY 3.0).</p>';
   }
 };
 function tablaCiclo() {
@@ -247,6 +247,7 @@ const camposEsp = l => Object.entries(ESPECIES).map(([k, e]) => ({ k: 'e_' + k, 
 const espDe = r => Object.keys(ESPECIES).filter(k => r['e_' + k] === 'Sí');
 
 const ACC = {
+  async especie() { const k = await ventana('<h3>¿Con cuáles animales vas a trabajar?</h3><div class="especies">' + C.especies.map(x => '<button data-k="' + x + '" class="' + (x === E ? 'act' : '') + '">' + dib(x) + esc(ESPECIES[x].nombre) + '</button>').join('') + '</div><div class="pie"><button class="btn" data-x>Cerrar</button></div>', (c, fin) => { c.querySelectorAll('[data-k]').forEach(b => b.onclick = () => fin(b.dataset.k)); c.querySelector('[data-x]').onclick = () => fin(null); }); if (!k || k === E) return; E = k; st = {}; try { localStorage.setItem('especie', E); } catch (e) { } ir(['config', 'dinero', 'inventario', 'tareas', 'reportes'].includes(V) ? V : 'inicio', '', 1); },
   ir: v => ir(v, '', 1), atras: () => window.atras(), menu: () => $('nav').classList.toggle('ver'), pest: v => { st.p = v; pintar(); }, ficha: v => { if (v !== X) st.p = 'datos'; ir('ficha', v); }, lote: v => ir('lote', v),
   async crear() {
     const r = await formulario('Tu finca', [{ k: 'finca', n: 'Nombre de la finca', req: 1 }, { k: 'operador', n: 'Tu nombre' }, { k: 'unidad', n: 'Peso en', t: 'sel', op: [['kg', 'Kilos'], ['lb', 'Libras']], req: 1, v: 'kg', ayuda: 'No se puede cambiar después de anotar pesos.' }, { k: 'moneda', n: 'Moneda', v: 'RD$', req: 1 }, ...camposEsp(['vacuno']), ...claveNueva], { boton: 'Empezar', revisar: async r => revEsp(r) || revClave(r) });

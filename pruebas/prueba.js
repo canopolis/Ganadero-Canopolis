@@ -15,6 +15,7 @@ let n = 0; const ok = (c, t) => { if (!c) throw new Error('FALLÓ: ' + t); n++; 
   const cierra = async () => { await p.waitForFunction(() => !cerrarVentana && !ocupado); };
   const toca = async (a, v) => { await p.locator('main [data-a="' + a + '"]' + (v ? '[data-v="' + v + '"]' : '')).first().click(); };
   const nav = async v => { await cierra(); await p.locator('nav [data-v="' + v + '"]').click(); await p.waitForFunction(x => V === x, v); };
+  const cambia = async k => { await p.click('[data-a=especie]'); if (k === 'gallos') await cap('14_especies'); await p.click('.especies [data-k=' + k + ']'); await p.waitForFunction(k => E === k, k); };
   const err = () => p.locator('#modal .error').textContent();
   const hoy = await (await p.goto('http://localhost:8123/'), ev(() => fmt(hoy())));
   await cap('00_primera');
@@ -71,15 +72,15 @@ let n = 0; const ok = (c, t) => { if (!c) throw new Error('FALLÓ: ' + t); n++; 
   // cerrar ciclo
   await nav('peso'); await toca('cerrarCiclo'); await bt('Cerrar ciclo').click(); await bt('Aceptar').click({ timeout: 20000 }); await cierra(); ok(await ev(() => jor().ciclo === 2 && jor().n === 0 && activos().length === 3), 'ciclo 2');
   // gallos
-  await p.selectOption('#esp', 'gallos'); await cierra(); await alta({ p: '00074E52E2', arete: 'P-7', nombre: 'Colorao', sexo: 'Macho', raza: 'Línea 1', color: 'Colorado', peso: '2.15', nac: '01/01/2025' }); await alta({ arete: 'P-8', nombre: 'Canela', sexo: 'Hembra', nac: '01/01/2025' }); const g = await ev(() => Object.fromEntries(todos('animal').map(a => [a.nombre, a.id])));
+  await cambia('gallos'); await cierra(); await alta({ p: '00074E52E2', arete: 'P-7', nombre: 'Colorao', sexo: 'Macho', raza: 'Línea 1', color: 'Colorado', peso: '2.15', nac: '01/01/2025' }); await alta({ arete: 'P-8', nombre: 'Canela', sexo: 'Hembra', nac: '01/01/2025' }); const g = await ev(() => Object.fromEntries(todos('animal').map(a => [a.nombre, a.id])));
   await evento(g.Canela, 'Huevos a incubar', { fecha: await F(-21), huevos: 10, toro: 'P-7' }); await cierra(); await evento(g.Canela, 'Huevos a incubar', { fecha: await F(-5), huevos: 8, toro: 'P-7' }); await cierra(); ok(await p.evaluate(i => nidAbiertas(ver('animal', i)).length === 2, g.Canela), 'dos nidadas');
-  await toca('nuevoRepro'); await bt('Nacimiento de pollitos').click(); await p.locator('#modal [data-i="0"]').click(); await guarda({ machos: 3, hembras: 4 }); await cierra(); ok(await p.evaluate(i => nidAbiertas(ver('animal', i)).length === 1 && hijos(ver('animal', i)).length === 7, g.Canela), 'pollitos'); await p.click('[data-v=familia]'); await cap('09_gallos');
+  await toca('nuevoRepro'); await bt('Nacimiento de pollitos').click(); await p.locator('#modal [data-i="0"]').click(); await guarda({ machos: 3, hembras: 4 }); await cierra(); ok(await p.evaluate(i => nidAbiertas(ver('animal', i)).length === 1 && hijos(ver('animal', i)).length === 7, g.Canela), 'pollitos'); await p.click('[data-v=familia]'); await cap('09_gallos'); await nav('inicio'); await cap('15_inicio_gallos'); await nav('animales'); await cap('16_lista_gallos');
   // cerdos
-  await p.selectOption('#esp', 'porcino'); await cierra(); await alta({ arete: 'C1', sexo: 'Hembra', nac: '01/01/2025' }); await nav('reportes');
+  await cambia('porcino'); await cierra(); await alta({ arete: 'C1', sexo: 'Hembra', nac: '01/01/2025' }); await nav('reportes');
   // aves por lote
-  await p.selectOption('#esp', 'aves'); await cierra(); await nav('lotes'); await toca('nuevoLote'); await guarda({ nombre: 'Lote 1', clase: 'Ponedoras', cant: 100, fecha: await F(-30), costo: 20000 }); await cierra(); await toca('lmov', 'Huevos'); await guarda({ cant: 80 }); await cierra(); await toca('lmov', 'Muertes'); await lleno({ cant: 101 }); await bt('Guardar').click(); ok(/Solo quedan 100/.test(await err()), 'muertes de más'); await guarda({ cant: 2 }); await cierra(); ok(await ev(() => avesVivas(ver('lote', X)) === 98), 'lote'); await cap('10_lote');
+  await cambia('aves'); await cierra(); await nav('lotes'); await toca('nuevoLote'); await guarda({ nombre: 'Lote 1', clase: 'Ponedoras', cant: 100, fecha: await F(-30), costo: 20000 }); await cierra(); await toca('lmov', 'Huevos'); await guarda({ cant: 80 }); await cierra(); await toca('lmov', 'Muertes'); await lleno({ cant: 101 }); await bt('Guardar').click(); ok(/Solo quedan 100/.test(await err()), 'muertes de más'); await guarda({ cant: 2 }); await cierra(); ok(await ev(() => avesVivas(ver('lote', X)) === 98), 'lote'); await cap('10_lote');
   for (const v of await ev(() => MENU())) await nav(v);
-  await p.selectOption('#esp', 'vacuno'); await cierra(); for (const v of await ev(() => MENU())) { await nav(v); } await cap('11_config');
+  await cambia('vacuno'); await cierra(); for (const v of await ev(() => MENU())) { await nav(v); } await cap('11_config');
   // borrar con clave y dinero ligado; anular salida
   await nav('salida'); await toca('anular'); await guarda({ c: '1234' }, 'Continuar'); await cierra(); ok(await ev(() => activos().length === 4 && !todos('dinero').some(d => d.monto === 45000)), 'anular');
   // recarga: los datos siguen
