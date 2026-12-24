@@ -16,7 +16,7 @@ function etapa(a) {
   if (m == null) return h ? T.ha : a.castrado === 'Sí' ? T.mc : T.ma;
   if (m < e.joven) return h ? T.hj : T.mj;
   if (!h && a.castrado === 'Sí') return T.mc;
-  return m < e.adulto || (h && !e.huevo) ? (h ? T.hm : T.mm) : (h ? T.ha : T.ma);
+  return m < e.adulto || (h && !e.huevo && !e.adultaPorEdad) ? (h ? T.hm : T.mm) : (h ? T.ha : T.ma);
 }
 /* Microchip: Trovan de 10, ISO de 15 (con o sin espacio tras el país) */
 function limpiarChip(s) { const t = String(s || '').trim().toUpperCase(); const m = t.match(/^(\d{3})\s+(\d{12})$/); return m ? m[1] + m[2] : t; }

@@ -81,6 +81,7 @@ let n = 0; const ok = (c, t) => { if (!c) throw new Error('FALLÓ: ' + t); n++; 
   await cambia('aves'); await cierra(); await nav('lotes'); await toca('nuevoLote'); await guarda({ nombre: 'Lote 1', clase: 'Ponedoras', cant: 100, fecha: await F(-30), costo: 20000 }); await cierra(); await toca('lmov', 'Huevos'); await guarda({ cant: 80 }); await cierra(); await toca('lmov', 'Muertes'); await lleno({ cant: 101 }); await bt('Guardar').click(); ok(/Solo quedan 100/.test(await err()), 'muertes de más'); await guarda({ cant: 2 }); await cierra(); ok(await ev(() => avesVivas(ver('lote', X)) === 98), 'lote'); await cap('10_lote');
   for (const v of await ev(() => MENU())) await nav(v);
   await cambia('vacuno'); await cierra(); for (const v of await ev(() => MENU())) { await nav(v); } await cap('11_config');
+  ok(await ev(() => { const x = (e, d, s = 'Hembra') => etapa({ id: 'x', esp: e, sexo: s, nac: mas(hoy(), -d) }); return [x('caprino', 60), x('caprino', 250), x('caprino', 1100), x('ovino', 60), x('ovino', 60, 'Macho'), x('ovino', 250), x('ovino', 400), x('ovino', 400, 'Macho'), x('vacuno', 1100), x('porcino', 400)].join() === 'Cabrita,Cabra joven,Cabra,Cordera,Cordero,Borrega,Oveja,Carnero,Novilla,Cerda joven'; }), 'nombres por edad');
   // borrar con clave y dinero ligado; anular salida
   await nav('salida'); await toca('anular'); await guarda({ c: '1234' }, 'Continuar'); await cierra(); ok(await ev(() => activos().length === 4 && !todos('dinero').some(d => d.monto === 45000)), 'anular');
   // recarga: los datos siguen
