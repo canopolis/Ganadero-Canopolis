@@ -129,6 +129,11 @@ class MainActivity : Activity() {
         web.loadUrl("https://appassets.androidplatform.net/assets/www/index.html")
     }
 
+    override fun onDestroy() {
+        web.destroy(); base.close()
+        super.onDestroy()
+    }
+
     private fun js(codigo: String) = runOnUiThread { web.evaluateJavascript(codigo, null) }
 
     @Deprecated("Deprecated in Java")

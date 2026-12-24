@@ -397,7 +397,7 @@ async function autoprueba() {
     pon1('repro', { animal: v.id, tipo: 'Servicio', fecha: mas(hoy(), -283), toro: t.id }); ok(repro(v).prob === hoy(), 'parto probable'); const c = regParto(v, { fecha: hoy(), machos: 1, hembras: 1, muertos: 0, fichas: true }); ok(c.length === 2 && c[0].padre === t.id && hijos(v).length === 2, 'parto');
     pon1('salud', { animal: v.id, tipo: 'Tratamiento', producto: 'X', fecha: hoy(), rLeche: 3, proxima: mas(hoy(), 5) }); ok(retLeche(v) === mas(hoy(), 3), 'retiro'); ok(tareas().length === 1, 'tareas');
     const s = regSalida({ tipo: 'Venta', fecha: hoy(), animales: [{ id: t.id, precio: 1000 }] }); ok(ver('animal', t.id).estado === 'Vendido' && todos('dinero').length === 1, 'venta'); const px = await hacerPDF(repSalida(s)); hacerExcel(repSalida(s)); ok(px.ok, 'pdf'); anularSalida(s); ok(ver('animal', t.id).estado === 'Activo' && !todos('dinero').length, 'anular');
-    const n = todos('animal').length; cargar(); ok(todos('animal').length === n && C.finca === 'Prueba', 'base de datos'); respaldar('Autoprueba'); for (const x of MENU()) { V = x; pintar(); }
+    const n = todos('animal').length; cargar(); ok(todos('animal').length === n && C.finca === 'Prueba', 'base de datos: ' + n + ' y ' + todos('animal').length); respaldar('Autoprueba'); for (const x of MENU()) { V = x; pintar(); }
     A.vaciar(); cargar(); V = 'inicio'; pintar(); ok(!C, 'vaciar'); A.selfTestDone('OK');
   } catch (e) { A.selfTestDone('FALLO ' + e.message); }
 }
